@@ -321,5 +321,16 @@ librechat:
   {{- end}}
 {{- end }}
 
+{{- /* Soft IOCs (softiocs list) always serve Channel Access: add their services too. */}}
+{{- range $index, $softioc := (.softiocs | default list) }}
+  {{- if not $softioc.disable }}
+    {{- if $softioc.ca_server_port }}
+      {{- $commaSeparatedString = printf "%s.%s.svc:%d %s" ($softioc.name | lower) $domain (int $softioc.ca_server_port) $commaSeparatedString }}
+    {{- else }}
+      {{- $commaSeparatedString = printf "%s.%s.svc %s" ($softioc.name | lower) $domain $commaSeparatedString }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
 {{- trim $commaSeparatedString }}
 {{- end }}

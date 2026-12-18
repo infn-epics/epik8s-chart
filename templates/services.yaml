@@ -213,7 +213,7 @@ spec:
             pvagateway: {{ include "pvagateway-service" $ }}
             {{- end }}
             {{- end }}
-            ca_addr_list: "{{ include "iocnames"  (dict "iocs" $.Values.epicsConfiguration.iocs "domain" $.Values.namespace) }}"
+            ca_addr_list: "{{ include "iocnames"  (dict "iocs" $.Values.epicsConfiguration.iocs "domain" $.Values.namespace "softiocs" $.Values.softiocs) }}"
             pva_addr_list: "{{ include "pvaiocnames"  (dict "iocs" $.Values.epicsConfiguration.iocs "domain" $.Values.namespace "defaults" $.Values.iocDefaults "softiocs" $.Values.softiocs) }}"
 
           {{- end }}
