@@ -84,7 +84,7 @@ data:
     org.phoebus.pv.ca/addr_list={{ .Values.epicsConfiguration.address_list }}
     org.phoebus.pv.ca/auto_addr_list=false
     {{- else }}
-      org.phoebus.pv.ca/auto_addr_list=true
+    org.phoebus.pv.ca/auto_addr_list=true
     {{- end }}
     {{- if .Values.epicsConfiguration.services.pvagateway }}
       org.phoebus.pv.pva/epics_pva_name_servers={{- include "pvagateway-service" . }}
