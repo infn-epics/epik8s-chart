@@ -223,6 +223,40 @@ spec:
             - name: FILES_BASE_PATH
               value: {{ . | quote }}
             {{- end }}
+            {{- with .Values.dashboard.backend.dataDir }}
+            ## Saved dashboards, settings and chats of each person.
+            - name: DATA_DIR
+              value: {{ . | quote }}
+            {{- if not (kindIs "invalid" $.Values.dashboard.backend.chatKeepDays) }}
+            - name: CHAT_KEEP_DAYS
+              value: {{ $.Values.dashboard.backend.chatKeepDays | quote }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.dashboard.backend.pvwsUrl }}
+            ## PV writes from the Phoebus displays.
+            - name: PVWS_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.dashboard.backend.ai }}
+            {{- if .baseUrl }}
+            ## AI display builder.
+            - name: AI_BASE_URL
+              value: {{ .baseUrl | quote }}
+            - name: AI_MODEL
+              value: {{ required "dashboard.backend.ai.model is needed with ai.baseUrl" .model | quote }}
+            {{- with .models }}
+            - name: AI_MODELS
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- with .keySecret }}
+            - name: AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .name }}
+                  key: {{ .key | default "token" }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
           {{- if or .Values.dashboard.backend.nfsMounts .Values.nfsMounts }}
           volumeMounts:
             {{- range (.Values.dashboard.backend.nfsMounts | default .Values.nfsMounts) }}

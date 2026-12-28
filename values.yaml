@@ -128,6 +128,18 @@ dashboard:
     # replicas: 1
     # ingress: true
     # tls: true
+    ## The next three are off when unset, and need the login (oidc.issuer).
+    ## Saved dashboards, settings and chats: a folder on one of the nfsMounts, writable by uid 1001. Keep replicas at 1.
+    # dataDir: /nfs/config
+    # chatKeepDays: 30          # 0 keeps no chat
+    ## PV writes from the Phoebus displays; users need the role pv.write.
+    # pvwsUrl: wss://<pvws host>/pvws/pv
+    ## AI display builder; users need the role config.edit. The key is read from an existing secret.
+    # ai:
+    #   baseUrl: https://gateway.example/v1   # OpenAI-compatible
+    #   model: model-a
+    #   models: [model-a, model-b]            # offered to the user
+    #   keySecret: { name: dashboard-ai, key: token }
 
 softiocDefaults:
   charturl: 'https://github.com/infn-epics/ioc-chart.git'
