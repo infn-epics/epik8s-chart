@@ -237,6 +237,19 @@ spec:
             - name: PVWS_URL
               value: {{ . | quote }}
             {{- end }}
+            {{- with .Values.dashboard.backend.opiEngine }}
+            {{- if .enabled }}
+            ## Displays with Python scripts, run by the display engine.
+            - name: OPI_ENGINE_URL
+              value: {{ required "dashboard.backend.opiEngine.url is needed" .url | quote }}
+            - name: OPI_ENGINE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .keySecret.name }}
+                  key: {{ .keySecret.key | default "key" }}
+                  optional: true
+            {{- end }}
+            {{- end }}
             {{- with .Values.dashboard.backend.ai }}
             {{- if .baseUrl }}
             ## AI display builder.
