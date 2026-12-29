@@ -250,6 +250,36 @@ spec:
                   optional: true
             {{- end }}
             {{- end }}
+            {{- with .Values.dashboard.backend.olog }}
+            {{- if .enabled }}
+            ## Logbook page: this backend signs in to Olog with an account of its own.
+            - name: OLOG_URL
+              value: {{ .url | default (printf "http://olog.%s.svc:8080/Olog" $.Values.namespace) | quote }}
+            {{- range $env, $key := dict "USERNAME" "username" "PASSWORD" "password" }}
+            - name: OLOG_{{ $env }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index $.Values.dashboard.backend "olog").secret | default "dashboard-olog" }}
+                  key: {{ $key }}
+                  optional: true
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.dashboard.backend.saveRestore }}
+            {{- if .enabled }}
+            ## Save & Restore page, the same.
+            - name: SAVERESTORE_URL
+              value: {{ .url | default (printf "http://saveandrestore.%s.svc/save-restore" $.Values.namespace) | quote }}
+            {{- range $env, $key := dict "USERNAME" "username" "PASSWORD" "password" }}
+            - name: SAVERESTORE_{{ $env }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index $.Values.dashboard.backend "saveRestore").secret | default "dashboard-saverestore" }}
+                  key: {{ $key }}
+                  optional: true
+            {{- end }}
+            {{- end }}
+            {{- end }}
             {{- with .Values.dashboard.backend.ai }}
             {{- if .baseUrl }}
             ## AI display builder.

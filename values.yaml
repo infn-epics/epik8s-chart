@@ -122,6 +122,10 @@ dashboard:
   backend:
     enabled: false
     image: "ghcr.io/infn-epics/epik8s-dashboard/k8s-backend:latest"
+    ## Logbook and Save & Restore pages. Secrets with the keys username and password, made by
+    ## tools/service-accounts.sh of phoebus-services-chart. The backend checks each person's role.
+    # olog:        { enabled: true, secret: dashboard-olog }          # url: default http://olog.<namespace>.svc:8080/Olog
+    # saveRestore: { enabled: true, secret: dashboard-saverestore }   # url: default http://saveandrestore.<namespace>.svc/save-restore
     # argocdUrl: "https://argocd-server.argocd.svc"  # auto-detected
     # argocdToken: ""  # optional, falls back to SA token
     # allowedOrigins: "*"
