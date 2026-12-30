@@ -280,6 +280,25 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
+            {{- with .Values.dashboard.backend.hub }}
+            {{- if .enabled }}
+            ## Tickets in a workspace of the ARGUS Knowledge Hub, with a robot token of that workspace.
+            - name: HUB_URL
+              value: {{ required "dashboard.backend.hub.url is needed with hub.enabled" .url | quote }}
+            - name: HUB_WORKSPACE
+              value: {{ .workspace | default (lower (toString $.Values.beamline)) | quote }}
+            {{- with .webUrl }}
+            - name: HUB_WEB_URL
+              value: {{ . | quote }}
+            {{- end }}
+            - name: HUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secret | default "dashboard-hub" }}
+                  key: {{ .key | default "token" }}
+                  optional: true
+            {{- end }}
+            {{- end }}
             {{- with .Values.dashboard.backend.ai }}
             {{- if .baseUrl }}
             ## AI display builder.

@@ -126,6 +126,9 @@ dashboard:
     ## tools/service-accounts.sh of phoebus-services-chart. The backend checks each person's role.
     # olog:        { enabled: true, secret: dashboard-olog }          # url: default http://olog.<namespace>.svc:8080/Olog
     # saveRestore: { enabled: true, secret: dashboard-saverestore }   # url: default http://saveandrestore.<namespace>.svc/save-restore
+    ## Tickets page: a workspace of the ARGUS Knowledge Hub. The secret holds a robot token of that workspace
+    ## with the rights read, create and modify.
+    # hub: { enabled: true, url: https://<hub api>, webUrl: https://<hub>, workspace: btf, secret: dashboard-hub, key: token }
     # argocdUrl: "https://argocd-server.argocd.svc"  # auto-detected
     # argocdToken: ""  # optional, falls back to SA token
     # allowedOrigins: "*"
