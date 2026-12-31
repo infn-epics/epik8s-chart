@@ -129,6 +129,10 @@ dashboard:
     ## Tickets page: a workspace of the ARGUS Knowledge Hub. The secret holds a robot token of that workspace
     ## with the rights read, create and modify.
     # hub: { enabled: true, url: https://<hub api>, webUrl: https://<hub>, workspace: btf, secret: dashboard-hub, key: token }
+    ## Workshop of epik8s-pyioc: soft IOCs and procedures are checked, generated and tried out on simulated values.
+    ## It accepts connections from the backend only, and opens none. The secret holds a random key of 16 characters
+    ## or more, made once by hand: without it the pod does not start.
+    # workshop: { enabled: true, secret: pyioc-workshop, key: key }   # image, benches (4), minutes (20), resources
     # argocdUrl: "https://argocd-server.argocd.svc"  # auto-detected
     # argocdToken: ""  # optional, falls back to SA token
     # allowedOrigins: "*"
