@@ -299,6 +299,19 @@ spec:
                   optional: true
             {{- end }}
             {{- end }}
+            {{- with .Values.dashboard.backend.workshop }}
+            {{- if .enabled }}
+            ## Soft IOCs and procedures checked and tried out by epik8s-pyioc (templates/pyioc-workshop.yaml).
+            - name: PYIOC_WORKSHOP_URL
+              value: {{ printf "http://pyioc-workshop.%s.svc:8791" $.Values.namespace | quote }}
+            - name: PYIOC_WORKSHOP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secret | default "pyioc-workshop" }}
+                  key: {{ .key | default "key" }}
+                  optional: true
+            {{- end }}
+            {{- end }}
             {{- with .Values.dashboard.backend.ai }}
             {{- if .baseUrl }}
             ## AI display builder.

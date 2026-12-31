@@ -1,0 +1,79 @@
+{{- /*
+Workshop of epik8s-pyioc: checks, generates and tries out soft IOCs and procedures for the dashboard, on simulated
+values. Settings: dashboard.backend.workshop. It opens no connection at all: no EPICS, no DNS, no Kubernetes API.
+*/ -}}
+{{- $w := ((.Values.dashboard).backend).workshop | default dict }}
+{{- if and ((.Values.dashboard).backend).enabled $w.enabled }}
+{{- $labels := dict "app.kubernetes.io/name" "pyioc-workshop" | toJson }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pyioc-workshop
+  namespace: {{ .Values.namespace }}
+spec:
+  podSelector: { matchLabels: {{ $labels }} }
+  policyTypes: [Ingress, Egress]
+  egress: []
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: epik8s-dashboard-backend } }
+      ports:
+        - { protocol: TCP, port: 8791 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pyioc-workshop
+  namespace: {{ .Values.namespace }}
+  labels: {{ $labels }}
+spec:
+  replicas: 1   # a bench lives in the memory of one pod
+  strategy: { type: Recreate }
+  selector: { matchLabels: {{ $labels }} }
+  template:
+    metadata: { labels: {{ $labels }} }
+    spec:
+      terminationGracePeriodSeconds: 5
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: workshop
+          image: {{ $w.image | default "ghcr.io/infn-epics/epik8s-pyioc-workshop:0.5.0" }}
+          env:
+            - name: WORKSHOP_KEY   # at least 16 characters
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $w.secret | default "pyioc-workshop" }}
+                  key: {{ $w.key | default "key" }}
+            - { name: WORKSHOP_BENCHES, value: {{ $w.benches | default 4 | quote }} }
+            - { name: WORKSHOP_MINUTES, value: {{ $w.minutes | default 20 | quote }} }
+          ports:
+            - { name: http, containerPort: 8791 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 20
+            timeoutSeconds: 5
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources:
+            {{- toYaml ($w.resources | default (dict "requests" (dict "cpu" "100m" "memory" "256Mi") "limits" (dict "cpu" "2" "memory" "2Gi"))) | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pyioc-workshop
+  namespace: {{ .Values.namespace }}
+  labels: {{ $labels }}
+spec:
+  selector: {{ $labels }}
+  ports:
+    - { name: http, port: 8791, targetPort: http }
+{{- end }}
